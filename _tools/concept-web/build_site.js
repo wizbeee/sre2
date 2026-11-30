@@ -145,7 +145,8 @@ function migration() {
       const cmap = {};
       o[k].concepts.forEach((t, i) => {
         // 긴 조각부터 하나씩 대 보아, 새 개념 한 곳에만 들어 있는 조각(8자 이상)으로 정한다(글 가운데에 더한 경우도 잡힘)
-        const segs = plain(t).split('\u0000').filter(x => x.length >= 8).sort((a, b) => b.length - a.length);
+        // 조각 안의 문장도 하나씩 대 본다 — 개념 안의 한 문장만 바꾼 경우에도 같은 개념을 찾는다(2026-11-30)
+        const segs = [...new Set(plain(t).split('\u0000').flatMap(x => [x].concat(x.split(/(?<=[.?!])\s+/))))].filter(x => x.length >= 8).sort((a, b) => b.length - a.length);
         for (const seg of segs) {
           const hits = n[k].concepts.map((nt, j) => plain(nt).indexOf(seg) >= 0 ? j : -1).filter(j => j >= 0);
           if (hits.length === 1) { cmap[i] = hits[0]; break; }
